@@ -1,0 +1,55 @@
+{% extends 'base/base.html' %}
+{% block title %}Courses{% endblock %}
+{% block breadcrumb %}<span class="bc-sep">/</span><span>Courses</span>{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1 class="page-title">Courses</h1><p class="page-subtitle">{{ courses|length }} active course(s)</p></div>
+    <div class="page-actions">
+        <a href="{% url 'department_list' %}" class="btn btn-secondary"><i class="fas fa-sitemap"></i> Departments</a>
+        <a href="{% url 'course_create' %}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Course</a>
+    </div>
+</div>
+<div class="filter-bar">
+    <form method="get" class="filter-form">
+        <div class="filter-search"><i class="fas fa-search"></i><input type="text" name="q" value="{{ query }}" placeholder="Search courses..."></div>
+        <select name="dept"><option value="">All Departments</option>{% for d in departments %}<option value="{{ d.code }}" {% if dept == d.code %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select>
+        <select name="sem"><option value="">All Semesters</option>{% for val,label in semester_choices %}<option value="{{ val }}" {% if semester == val %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <button type="submit" class="btn btn-secondary">Filter</button>
+        <a href="{% url 'course_list' %}" class="btn btn-ghost">Clear</a>
+    </form>
+</div>
+<div class="table-wrapper">
+<table class="data-table full-table">
+    <thead>
+        <tr><th>Code</th><th>Course Name</th><th>Department</th><th>Type</th><th>Credits</th><th>Hrs/Wk</th><th>Semester</th><th>Faculty</th><th>Enrollment</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+        {% for course in courses %}
+        <tr>
+            <td class="mono"><a href="{% url 'course_detail' course.pk %}">{{ course.code }}</a></td>
+            <td>{{ course.name }}</td>
+            <td>{{ course.department.code }}</td>
+            <td>{{ course.get_course_type_display }}</td>
+            <td>{{ course.credits }}</td>
+            <td>{{ course.hours_per_week }}h</td>
+            <td>Sem {{ course.semester }}</td>
+            <td>{% if course.faculty %}<a href="{% url 'faculty_detail' course.faculty.pk %}">{{ course.faculty.get_full_name }}</a>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+            <td>
+                <div class="util-bar-cell">
+                    <div class="ub-fill {% if course.enrollment_percentage >= 95 %}ub-high{% elif course.enrollment_percentage >= 60 %}ub-med{% else %}ub-low{% endif %}" style="width:{{ course.enrollment_percentage }}%"></div>
+                    <span>{{ course.enrolled_count }}/{{ course.max_students }}</span>
+                </div>
+            </td>
+            <td class="actions-cell">
+                <a href="{% url 'course_detail' course.pk %}" class="action-link"><i class="fas fa-eye"></i></a>
+                <a href="{% url 'course_edit' course.pk %}" class="action-link"><i class="fas fa-pen"></i></a>
+                <a href="{% url 'course_delete' course.pk %}" class="action-link danger"><i class="fas fa-trash"></i></a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="10" class="empty-td">No courses found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — Campus Resource Manager</title>
+    {% load static %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body class="login-body">
+    <div class="login-layout">
+        <!-- Left: Branding Panel -->
+        <div class="login-panel">
+            <div class="login-panel-content">
+                <div class="login-brand">
+                    <div class="login-logo">
+                        <i class="fas fa-university"></i>
+                    </div>
+                    <h1>Campus<span>RM</span></h1>
+                    <p>Campus Resource & Parameter Estimation<br>Data Management System</p>
+                </div>
+                <div class="login-stats">
+                    <div class="ls-item"><i class="fas fa-building"></i> Multi-block Campus Management</div>
+                    <div class="ls-item"><i class="fas fa-chart-bar"></i> Real-time Capacity Analytics</div>
+                    <div class="ls-item"><i class="fas fa-balance-scale"></i> Faculty Workload Insights</div>
+                    <div class="ls-item"><i class="fas fa-graduation-cap"></i> Complete Academic Records</div>
+                </div>
+            </div>
+            <div class="login-panel-bg">
+                <div class="panel-circle c1"></div>
+                <div class="panel-circle c2"></div>
+                <div class="panel-circle c3"></div>
+            </div>
+        </div>
+
+        <!-- Right: Login Form -->
+        <div class="login-form-section">
+            <div class="login-form-card">
+                <h2>Welcome Back</h2>
+                <p class="login-subtitle">Sign in to your admin account</p>
+                <form method="post">
+                    {% csrf_token %}
+                    {% if form.errors %}
+                    <div class="login-error">
+                        <i class="fas fa-exclamation-circle"></i>
+                        Invalid username or password. Please try again.
+                    </div>
+                    {% endif %}
+                    <div class="form-field">
+                        <label>Username</label>
+                        <div class="input-icon">
+                            <i class="fas fa-user"></i>
+                            {{ form.username }}
+                        </div>
+                    </div>
+                    <div class="form-field">
+                        <label>Password</label>
+                        <div class="input-icon">
+                            <i class="fas fa-lock"></i>
+                            {{ form.password }}
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-login">
+                        <span>Sign In</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </form>
+                <p class="login-hint">Default: <code>admin</code> / <code>admin123</code></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

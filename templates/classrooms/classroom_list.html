@@ -1,0 +1,51 @@
+{% extends 'base/base.html' %}
+{% block title %}Classrooms{% endblock %}
+{% block breadcrumb %}<span class="bc-sep">/</span><span>Classrooms</span>{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1 class="page-title">Classrooms</h1><p class="page-subtitle">{{ classrooms|length }} room(s)</p></div>
+    <a href="{% url 'classroom_create' %}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Classroom</a>
+</div>
+<div class="filter-bar">
+    <form method="get" class="filter-form">
+        <div class="filter-search"><i class="fas fa-search"></i><input type="text" name="q" value="{{ query }}" placeholder="Search rooms..."></div>
+        <select name="block"><option value="">All Blocks</option>{% for b in blocks %}<option value="{{ b.pk }}" {% if block_id == b.pk|stringformat:"s" %}selected{% endif %}>{{ b.name }}</option>{% endfor %}</select>
+        <select name="type"><option value="">All Types</option>{% for val,label in type_choices %}<option value="{{ val }}" {% if room_type == val %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <button type="submit" class="btn btn-secondary">Filter</button>
+        <a href="{% url 'classroom_list' %}" class="btn btn-ghost">Clear</a>
+    </form>
+</div>
+<div class="table-wrapper">
+<table class="data-table full-table">
+    <thead>
+        <tr><th>Room No.</th><th>Block</th><th>Type</th><th>Floor</th><th>Capacity</th><th>Amenities</th><th>Utilization</th><th>Status</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+        {% for room in classrooms %}
+        <tr>
+            <td class="mono"><a href="{% url 'classroom_detail' room.pk %}">{{ room.room_number }}</a></td>
+            <td>{{ room.block.name }}</td>
+            <td>{{ room.get_room_type_display }}</td>
+            <td>Floor {{ room.floor }}</td>
+            <td>{{ room.capacity }}</td>
+            <td>{% for a in room.amenities_list %}<span class="tag">{{ a }}</span>{% endfor %}</td>
+            <td>
+                <div class="util-bar-cell">
+                    <div class="ub-fill {% if room.utilization_percentage >= 80 %}ub-high{% elif room.utilization_percentage >= 50 %}ub-med{% else %}ub-low{% endif %}" style="width:{{ room.utilization_percentage }}%"></div>
+                    <span>{{ room.utilization_percentage }}%</span>
+                </div>
+            </td>
+            <td><span class="status-dot {% if room.is_available %}dot-green{% else %}dot-red{% endif %}"></span> {% if room.is_available %}Available{% else %}In Use{% endif %}</td>
+            <td class="actions-cell">
+                <a href="{% url 'classroom_detail' room.pk %}" class="action-link"><i class="fas fa-eye"></i></a>
+                <a href="{% url 'classroom_edit' room.pk %}" class="action-link"><i class="fas fa-pen"></i></a>
+                <a href="{% url 'classroom_delete' room.pk %}" class="action-link danger"><i class="fas fa-trash"></i></a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="9" class="empty-td">No classrooms found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

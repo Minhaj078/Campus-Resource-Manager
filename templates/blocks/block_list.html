@@ -1,0 +1,86 @@
+{% extends 'base/base.html' %}
+{% block title %}Campus Blocks{% endblock %}
+{% block breadcrumb %}<span class="bc-sep">/</span><span>Campus Blocks</span>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Campus Blocks</h1>
+        <p class="page-subtitle">{{ blocks|length }} block(s) found</p>
+    </div>
+    <a href="{% url 'block_create' %}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Block</a>
+</div>
+
+<!-- Filters -->
+<div class="filter-bar">
+    <form method="get" class="filter-form">
+        <div class="filter-search">
+            <i class="fas fa-search"></i>
+            <input type="text" name="q" value="{{ query }}" placeholder="Search blocks...">
+        </div>
+        <select name="type">
+            <option value="">All Types</option>
+            {% for val, label in type_choices %}
+            <option value="{{ val }}" {% if block_type == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-secondary">Filter</button>
+        <a href="{% url 'block_list' %}" class="btn btn-ghost">Clear</a>
+    </form>
+</div>
+
+<!-- Grid of Block Cards -->
+<div class="resource-grid">
+    {% for block in blocks %}
+    <div class="resource-card">
+        <div class="rc-header rc-block-{{ block.block_type }}">
+            <div class="rc-icon">
+                {% if block.block_type == 'academic' %}<i class="fas fa-chalkboard"></i>
+                {% elif block.block_type == 'laboratory' %}<i class="fas fa-flask"></i>
+                {% elif block.block_type == 'library' %}<i class="fas fa-books"></i>
+                {% elif block.block_type == 'administrative' %}<i class="fas fa-briefcase"></i>
+                {% else %}<i class="fas fa-building"></i>{% endif %}
+            </div>
+            <div class="rc-code">{{ block.code }}</div>
+            <span class="rc-badge {% if block.is_active %}badge-active{% else %}badge-inactive{% endif %}">
+                {% if block.is_active %}Active{% else %}Inactive{% endif %}
+            </span>
+        </div>
+        <div class="rc-body">
+            <h3 class="rc-name">{{ block.name }}</h3>
+            <p class="rc-type">{{ block.get_block_type_display }} · {{ block.total_floors }} Floor(s)</p>
+            <div class="rc-stats">
+                <div class="rc-stat">
+                    <span class="rcs-val">{{ block.total_classrooms }}</span>
+                    <span class="rcs-label">Rooms</span>
+                </div>
+                <div class="rc-stat">
+                    <span class="rcs-val">{{ block.total_capacity }}</span>
+                    <span class="rcs-label">Capacity</span>
+                </div>
+                <div class="rc-stat">
+                    <span class="rcs-val">{{ block.utilization_rate }}%</span>
+                    <span class="rcs-label">Utilization</span>
+                </div>
+            </div>
+            <div class="util-mini">
+                <div class="um-fill {% if block.utilization_rate >= 80 %}um-high{% elif block.utilization_rate >= 50 %}um-med{% else %}um-low{% endif %}"
+                     style="width: {{ block.utilization_rate }}%"></div>
+            </div>
+        </div>
+        <div class="rc-actions">
+            <a href="{% url 'block_detail' block.pk %}" class="btn btn-sm btn-secondary">View</a>
+            <a href="{% url 'block_edit' block.pk %}" class="btn btn-sm btn-ghost"><i class="fas fa-pen"></i></a>
+            <a href="{% url 'block_delete' block.pk %}" class="btn btn-sm btn-danger-ghost"><i class="fas fa-trash"></i></a>
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+        <i class="fas fa-building"></i>
+        <h3>No blocks found</h3>
+        <p>Add your first campus block to get started.</p>
+        <a href="{% url 'block_create' %}" class="btn btn-primary">Add Block</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

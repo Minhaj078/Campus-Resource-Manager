@@ -1,0 +1,30 @@
+{% extends 'base/base.html' %}{% block title %}Capacity Analysis{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Capacity Analysis</h1><p class="page-subtitle">Classroom & block utilization deep-dive</p></div></div>
+<div class="resource-grid">
+{% for block in blocks %}
+<div class="resource-card">
+<div class="rc-header rc-block-academic"><div class="rc-icon"><i class="fas fa-building"></i></div><div class="rc-code">{{ block.code }}</div></div>
+<div class="rc-body"><h3 class="rc-name">{{ block.name }}</h3>
+<div class="rc-stats">
+<div class="rc-stat"><span class="rcs-val">{{ block.total_classrooms }}</span><span class="rcs-label">Rooms</span></div>
+<div class="rc-stat"><span class="rcs-val">{{ block.total_capacity }}</span><span class="rcs-label">Capacity</span></div>
+<div class="rc-stat"><span class="rcs-val">{{ block.utilization_rate }}%</span><span class="rcs-label">Utilization</span></div>
+</div>
+<div class="util-mini"><div class="um-fill {% if block.utilization_rate >= 80 %}um-high{% elif block.utilization_rate >= 50 %}um-med{% else %}um-low{% endif %}" style="width:{{ block.utilization_rate }}%"></div></div>
+</div>
+<div class="rc-actions"><a href="{% url 'block_detail' block.pk %}" class="btn btn-sm btn-secondary">View Rooms</a></div>
+</div>
+{% endfor %}
+</div>
+<div class="info-card" style="margin-top:2rem">
+<h3>Room Type Distribution</h3>
+<table class="data-table">
+<thead><tr><th>Room Type</th><th>Count</th><th>Total Capacity</th><th>Avg Capacity</th></tr></thead>
+<tbody>{% for type, data in type_data.items %}
+<tr><td>{{ type }}</td><td>{{ data.count }}</td><td>{{ data.capacity }}</td>
+<td>{% widthratio data.capacity data.count 1 %}</td></tr>
+{% endfor %}</tbody>
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ classroom }}{% endblock %}
+{% block breadcrumb %}<span class="bc-sep">/</span><a href="{% url 'classroom_list' %}">Classrooms</a><span class="bc-sep">/</span><span>{{ classroom.room_number }}</span>{% endblock %}
+{% block content %}
+<div class="detail-page">
+    <div class="detail-header">
+        <div class="detail-title-group">
+            <div class="detail-code">{{ classroom.block.code }}-{{ classroom.room_number }}</div>
+            <h1>{{ classroom.full_name }}</h1>
+            <span class="detail-type-badge">{{ classroom.get_room_type_display }}</span>
+            <span class="detail-status {% if classroom.is_available %}status-active{% else %}status-inactive{% endif %}">{% if classroom.is_available %}Available{% else %}In Use{% endif %}</span>
+        </div>
+        <div class="detail-actions">
+            <a href="{% url 'schedule_add' classroom.pk %}" class="btn btn-secondary"><i class="fas fa-calendar-plus"></i> Add Schedule</a>
+            <a href="{% url 'classroom_edit' classroom.pk %}" class="btn btn-secondary"><i class="fas fa-pen"></i> Edit</a>
+            <a href="{% url 'classroom_delete' classroom.pk %}" class="btn btn-danger"><i class="fas fa-trash"></i></a>
+        </div>
+    </div>
+
+    <div class="detail-layout">
+        <div class="detail-main">
+            <div class="info-card">
+                <h3>Room Details</h3>
+                <div class="info-grid">
+                    <div class="info-item"><label>Block</label><span><a href="{% url 'block_detail' classroom.block.pk %}">{{ classroom.block.name }}</a></span></div>
+                    <div class="info-item"><label>Floor</label><span>Floor {{ classroom.floor }}</span></div>
+                    <div class="info-item"><label>Type</label><span>{{ classroom.get_room_type_display }}</span></div>
+                    <div class="info-item"><label>Capacity</label><span>{{ classroom.capacity }} students</span></div>
+                    <div class="info-item info-full"><label>Amenities</label>
+                        <span>
+                            {% for a in classroom.amenities_list %}<span class="tag tag-green">{{ a }}</span>{% empty %}None{% endfor %}
+                        </span>
+                    </div>
+                    {% if classroom.notes %}<div class="info-item info-full"><label>Notes</label><span>{{ classroom.notes }}</span></div>{% endif %}
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h3>Schedule ({{ schedules|length }} sessions)</h3>
+                {% if schedules %}
+                <table class="data-table">
+                    <thead><tr><th>Course</th><th>Day</th><th>Time</th><th>Semester</th><th>Actions</th></tr></thead>
+                    <tbody>
+                        {% for s in schedules %}
+                        <tr>
+                            <td><a href="{% url 'course_detail' s.course.pk %}">{{ s.course.code }} — {{ s.course.name }}</a></td>
+                            <td>{{ s.get_day_of_week_display }}</td>
+                            <td class="mono">{{ s.start_time|time:"H:i" }} – {{ s.end_time|time:"H:i" }}</td>
+                            <td>{{ s.semester }}</td>
+                            <td>
+                                <form method="post" action="{% url 'schedule_delete' s.pk %}" style="display:inline" onsubmit="return confirm('Remove schedule?')">
+                                    {% csrf_token %}
+                                    <button type="submit" class="action-link danger"><i class="fas fa-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="empty-inline">No schedules yet. <a href="{% url 'schedule_add' classroom.pk %}">Add one →</a></div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="detail-sidebar">
+            <div class="stats-card">
+                <h3>Utilization</h3>
+                <div class="big-stat">
+                    <div class="big-stat-val">{{ classroom.utilization_percentage }}%</div>
+                    <div class="big-stat-label">Enrollment Fill</div>
+                    <div class="big-stat-bar">
+                        <div class="bsb-fill {% if classroom.utilization_percentage >= 80 %}bsb-high{% elif classroom.utilization_percentage >= 50 %}bsb-med{% else %}bsb-low{% endif %}" style="width: {{ classroom.utilization_percentage }}%"></div>
+                    </div>
+                </div>
+                <div class="stat-list">
+                    <div class="sl-row"><span>Capacity</span><strong>{{ classroom.capacity }}</strong></div>
+                    <div class="sl-row"><span>Total Enrolled</span><strong>{{ classroom.total_enrolled_in_room }}</strong></div>
+                    <div class="sl-row"><span>Scheduled Courses</span><strong>{{ classroom.scheduled_courses_count }}</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

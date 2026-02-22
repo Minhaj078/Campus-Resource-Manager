@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Campus Resource Manager{% endblock %}</title>
+    {% load static %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo">
+            <div class="logo-icon">
+                <i class="fas fa-university"></i>
+            </div>
+            <div class="logo-text">
+                <span class="logo-title">Campus<span class="logo-accent">RM</span></span>
+                <span class="logo-sub">Resource Manager</span>
+            </div>
+        </div>
+        <button class="sidebar-toggle" onclick="toggleSidebar()" id="sidebarToggle">
+            <i class="fas fa-bars"></i>
+        </button>
+    </div>
+
+    <nav class="sidebar-nav">
+        <div class="nav-section">
+            <span class="nav-section-label">Overview</span>
+            <a href="{% url 'dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                <i class="fas fa-th-large"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="{% url 'capacity_analysis' %}" class="nav-item {% if 'capacity' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="fas fa-chart-pie"></i>
+                <span>Capacity Analysis</span>
+            </a>
+            <a href="{% url 'workload_analysis' %}" class="nav-item {% if 'workload' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="fas fa-balance-scale"></i>
+                <span>Workload Analysis</span>
+            </a>
+        </div>
+
+        <div class="nav-section">
+            <span class="nav-section-label">Infrastructure</span>
+            <a href="{% url 'block_list' %}" class="nav-item {% if 'block' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="fas fa-building"></i>
+                <span>Campus Blocks</span>
+                <span class="nav-badge">{{ g_blocks }}</span>
+            </a>
+            <a href="{% url 'classroom_list' %}" class="nav-item {% if 'classroom' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="fas fa-door-open"></i>
+                <span>Classrooms</span>
+                <span class="nav-badge">{{ g_classrooms }}</span>
+            </a>
+        </div>
+
+        <div class="nav-section">
+            <span class="nav-section-label">Academic</span>
+            <a href="{% url 'department_list' %}" class="nav-item {% if 'department' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="fas fa-sitemap"></i>
+                <span>Departments</span>
+            </a>
+            <a href="{% url 'course_list' %}" class="nav-item {% if 'course' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="fas fa-book-open"></i>
+                <span>Courses</span>
+                <span class="nav-badge">{{ g_courses }}</span>
+            </a>
+        </div>
+
+        <div class="nav-section">
+            <span class="nav-section-label">People</span>
+            <a href="{% url 'faculty_list' %}" class="nav-item {% if 'faculty' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="fas fa-chalkboard-teacher"></i>
+                <span>Faculty</span>
+                <span class="nav-badge">{{ g_faculty }}</span>
+            </a>
+            <a href="{% url 'student_list' %}" class="nav-item {% if 'student' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="fas fa-user-graduate"></i>
+                <span>Students</span>
+                <span class="nav-badge">{{ g_students }}</span>
+            </a>
+        </div>
+
+        <div class="nav-section nav-bottom">
+            <a href="/admin/" class="nav-item" target="_blank">
+                <i class="fas fa-cog"></i>
+                <span>Admin Panel</span>
+            </a>
+            <a href="{% url 'logout' %}" class="nav-item nav-logout">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </nav>
+</aside>
+
+<!-- Main Layout -->
+<div class="main-wrapper" id="mainWrapper">
+    <!-- Top Bar -->
+    <header class="topbar">
+        <div class="topbar-left">
+            <button class="topbar-toggle" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="breadcrumb">
+                {% block breadcrumb %}
+                <span class="breadcrumb-item">Dashboard</span>
+                {% endblock %}
+            </div>
+        </div>
+        <div class="topbar-right">
+            <div class="topbar-search">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Quick search..." id="globalSearch">
+            </div>
+            <div class="topbar-user">
+                <div class="user-avatar">
+                    {{ request.user.username|first|upper }}
+                </div>
+                <div class="user-info">
+                    <span class="user-name">{{ request.user.get_full_name|default:request.user.username }}</span>
+                    <span class="user-role">Administrator</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="flash-messages" id="flashMessages">
+        {% for message in messages %}
+        <div class="flash flash-{{ message.tags }}">
+            <i class="fas {% if message.tags == 'success' %}fa-check-circle{% elif message.tags == 'error' or message.tags == 'danger' %}fa-times-circle{% elif message.tags == 'warning' %}fa-exclamation-triangle{% else %}fa-info-circle{% endif %}"></i>
+            <span>{{ message }}</span>
+            <button onclick="this.parentElement.remove()" class="flash-close">×</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Page Content -->
+    <main class="page-content">
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

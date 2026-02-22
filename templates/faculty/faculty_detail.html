@@ -1,0 +1,87 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ member.get_full_name }}{% endblock %}
+{% block content %}
+<div class="detail-page">
+    <div class="detail-header">
+        <div class="detail-title-group">
+            <div class="detail-code">{{ member.employee_id }}</div>
+            <h1>{{ member.get_full_name }}</h1>
+            <span class="detail-type-badge">{{ member.get_designation_display }}</span>
+            <span class="wl-badge wl-{{ member.workload_status }}">
+                {% if member.workload_status == 'optimal' %}✓ Optimal Load
+                {% elif member.workload_status == 'overloaded' %}⚠ Overloaded
+                {% elif member.workload_status == 'underloaded' %}↓ Underloaded
+                {% elif member.workload_status == 'unassigned' %}— Unassigned
+                {% else %}→ Near Max{% endif %}
+            </span>
+        </div>
+        <div class="detail-actions">
+            <a href="{% url 'faculty_edit' member.pk %}" class="btn btn-secondary"><i class="fas fa-pen"></i> Edit</a>
+            <a href="{% url 'faculty_delete' member.pk %}" class="btn btn-danger"><i class="fas fa-trash"></i></a>
+        </div>
+    </div>
+
+    <div class="detail-layout">
+        <div class="detail-main">
+            <div class="info-card">
+                <h3>Personal & Professional Info</h3>
+                <div class="info-grid">
+                    <div class="info-item"><label>Email</label><span><a href="mailto:{{ member.email }}">{{ member.email }}</a></span></div>
+                    <div class="info-item"><label>Phone</label><span>{{ member.phone|default:'—' }}</span></div>
+                    <div class="info-item"><label>Department</label><span>{{ member.department.name|default:'—' }}</span></div>
+                    <div class="info-item"><label>Designation</label><span>{{ member.get_designation_display }}</span></div>
+                    <div class="info-item"><label>Specialization</label><span>{{ member.specialization|default:'—' }}</span></div>
+                    <div class="info-item"><label>Qualification</label><span>{{ member.qualification|default:'—' }}</span></div>
+                    <div class="info-item"><label>Experience</label><span>{{ member.experience_years }} years</span></div>
+                    <div class="info-item"><label>Joining Date</label><span>{{ member.joining_date|date:"d M Y"|default:'—' }}</span></div>
+                    <div class="info-item"><label>Status</label><span>{{ member.get_status_display }}</span></div>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h3>Assigned Courses ({{ courses|length }})</h3>
+                {% if courses %}
+                <table class="data-table">
+                    <thead><tr><th>Code</th><th>Name</th><th>Type</th><th>Credits</th><th>Hrs/Wk</th><th>Semester</th><th>Enrolled</th></tr></thead>
+                    <tbody>
+                        {% for c in courses %}
+                        <tr>
+                            <td class="mono"><a href="{% url 'course_detail' c.pk %}">{{ c.code }}</a></td>
+                            <td>{{ c.name }}</td>
+                            <td>{{ c.get_course_type_display }}</td>
+                            <td>{{ c.credits }}</td>
+                            <td>{{ c.hours_per_week }}h</td>
+                            <td>Sem {{ c.semester }}</td>
+                            <td>{{ c.enrolled_count }}/{{ c.max_students }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="empty-inline">No courses assigned yet.</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="detail-sidebar">
+            <div class="stats-card">
+                <h3>Workload Analysis</h3>
+                <div class="big-stat">
+                    <div class="big-stat-val">{{ member.workload_percentage }}%</div>
+                    <div class="big-stat-label">Load Utilization</div>
+                    <div class="big-stat-bar">
+                        <div class="bsb-fill wl-fill-bar wl-{{ member.workload_status }}" style="width:{{ member.workload_percentage }}%"></div>
+                    </div>
+                </div>
+                <div class="stat-list">
+                    <div class="sl-row"><span>Current Hours</span><strong>{{ member.current_workload_hours }}h/wk</strong></div>
+                    <div class="sl-row"><span>Max Hours</span><strong>{{ member.max_workload_hours }}h/wk</strong></div>
+                    <div class="sl-row"><span>Remaining</span><strong>{{ member.remaining_capacity }}h/wk</strong></div>
+                    <div class="sl-row"><span>Courses</span><strong>{{ member.total_courses }}</strong></div>
+                    <div class="sl-row"><span>Total Students</span><strong>{{ member.total_students }}</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

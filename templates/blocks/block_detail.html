@@ -1,0 +1,98 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ block.name }}{% endblock %}
+{% block breadcrumb %}<span class="bc-sep">/</span><a href="{% url 'block_list' %}">Blocks</a><span class="bc-sep">/</span><span>{{ block.name }}</span>{% endblock %}
+
+{% block content %}
+<div class="detail-page">
+    <div class="detail-header">
+        <div class="detail-title-group">
+            <div class="detail-code">{{ block.code }}</div>
+            <h1>{{ block.name }}</h1>
+            <span class="detail-type-badge">{{ block.get_block_type_display }}</span>
+            <span class="detail-status {% if block.is_active %}status-active{% else %}status-inactive{% endif %}">
+                {% if block.is_active %}Active{% else %}Inactive{% endif %}
+            </span>
+        </div>
+        <div class="detail-actions">
+            <a href="{% url 'block_edit' block.pk %}" class="btn btn-secondary"><i class="fas fa-pen"></i> Edit</a>
+            <a href="{% url 'block_delete' block.pk %}" class="btn btn-danger"><i class="fas fa-trash"></i> Delete</a>
+        </div>
+    </div>
+
+    <div class="detail-layout">
+        <!-- Info Card -->
+        <div class="detail-main">
+            <div class="info-card">
+                <h3>Block Information</h3>
+                <div class="info-grid">
+                    <div class="info-item"><label>Total Floors</label><span>{{ block.total_floors }}</span></div>
+                    <div class="info-item"><label>Type</label><span>{{ block.get_block_type_display }}</span></div>
+                    <div class="info-item"><label>Year Built</label><span>{{ block.year_built|default:'N/A' }}</span></div>
+                    <div class="info-item"><label>Available Rooms</label><span>{{ block.available_classrooms }}</span></div>
+                    {% if block.description %}
+                    <div class="info-item info-full"><label>Description</label><span>{{ block.description }}</span></div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Classrooms Table -->
+            <div class="info-card">
+                <div class="card-header-row">
+                    <h3>Classrooms in this Block</h3>
+                    <a href="{% url 'classroom_create' %}" class="btn btn-sm btn-primary">+ Add Room</a>
+                </div>
+                {% if classrooms %}
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Room No.</th><th>Type</th><th>Floor</th><th>Capacity</th><th>Amenities</th><th>Status</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for room in classrooms %}
+                        <tr>
+                            <td class="mono"><a href="{% url 'classroom_detail' room.pk %}">{{ room.room_number }}</a></td>
+                            <td>{{ room.get_room_type_display }}</td>
+                            <td>Floor {{ room.floor }}</td>
+                            <td>{{ room.capacity }}</td>
+                            <td>
+                                {% for a in room.amenities_list %}
+                                <span class="tag">{{ a }}</span>
+                                {% endfor %}
+                            </td>
+                            <td><span class="status-dot {% if room.is_available %}dot-green{% else %}dot-red{% endif %}"></span>
+                                {% if room.is_available %}Available{% else %}Unavailable{% endif %}</td>
+                            <td class="actions-cell">
+                                <a href="{% url 'classroom_edit' room.pk %}" class="action-link"><i class="fas fa-pen"></i></a>
+                                <a href="{% url 'classroom_delete' room.pk %}" class="action-link danger"><i class="fas fa-trash"></i></a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="empty-inline">No classrooms added yet. <a href="{% url 'classroom_create' %}">Add one →</a></div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Stats Sidebar -->
+        <div class="detail-sidebar">
+            <div class="stats-card">
+                <h3>Utilization Stats</h3>
+                <div class="big-stat">
+                    <div class="big-stat-val">{{ block.utilization_rate }}%</div>
+                    <div class="big-stat-label">Room Utilization</div>
+                    <div class="big-stat-bar">
+                        <div class="bsb-fill {% if block.utilization_rate >= 80 %}bsb-high{% elif block.utilization_rate >= 50 %}bsb-med{% else %}bsb-low{% endif %}"
+                             style="width: {{ block.utilization_rate }}%"></div>
+                    </div>
+                </div>
+                <div class="stat-list">
+                    <div class="sl-row"><span>Total Classrooms</span><strong>{{ block.total_classrooms }}</strong></div>
+                    <div class="sl-row"><span>Total Capacity</span><strong>{{ block.total_capacity }}</strong></div>
+                    <div class="sl-row"><span>Available Rooms</span><strong>{{ block.available_classrooms }}</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

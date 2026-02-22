@@ -1,0 +1,22 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ action }} Block{% endblock %}
+{% block breadcrumb %}<span class="bc-sep">/</span><a href="{% url 'block_list' %}">Blocks</a><span class="bc-sep">/</span><span>{{ action }}</span>{% endblock %}
+
+{% block content %}
+<div class="form-page">
+    <div class="form-card">
+        <div class="form-card-header">
+            <h2>{{ action }} Campus Block</h2>
+            <a href="{% url 'block_list' %}" class="btn btn-ghost">← Cancel</a>
+        </div>
+        <form method="post" class="crm-form">
+            {% csrf_token %}
+            {% include 'base/form_fields.html' %}
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Block</button>
+                <a href="{% url 'block_list' %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

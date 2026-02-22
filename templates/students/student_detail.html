@@ -1,0 +1,99 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ student.get_full_name }}{% endblock %}
+{% block content %}
+<div class="detail-page">
+    <div class="detail-header">
+        <div class="detail-title-group">
+            <div class="detail-code mono">{{ student.student_id }}</div>
+            <h1>{{ student.get_full_name }}</h1>
+            <span class="detail-type-badge">{{ student.department.name|default:'No Dept' }}</span>
+            <span class="detail-type-badge">Semester {{ student.current_semester }}</span>
+            <span class="detail-type-badge">Batch {{ student.batch_year }}</span>
+        </div>
+        <div class="detail-actions">
+            <a href="{% url 'student_edit' student.pk %}" class="btn btn-secondary"><i class="fas fa-pen"></i> Edit</a>
+            <a href="{% url 'student_delete' student.pk %}" class="btn btn-danger"><i class="fas fa-trash"></i></a>
+        </div>
+    </div>
+
+    <div class="detail-layout">
+        <div class="detail-main">
+            <div class="info-card">
+                <h3>Student Information</h3>
+                <div class="info-grid">
+                    <div class="info-item"><label>Email</label><span><a href="mailto:{{ student.email }}">{{ student.email }}</a></span></div>
+                    <div class="info-item"><label>Phone</label><span>{{ student.phone|default:'—' }}</span></div>
+                    <div class="info-item"><label>Gender</label><span>{{ student.get_gender_display }}</span></div>
+                    <div class="info-item"><label>Date of Birth</label><span>{{ student.date_of_birth|date:"d M Y"|default:'—' }}</span></div>
+                    <div class="info-item"><label>Department</label><span>{{ student.department.name|default:'—' }}</span></div>
+                    <div class="info-item"><label>Current Semester</label><span>{{ student.current_semester }}</span></div>
+                    <div class="info-item"><label>Batch Year</label><span>{{ student.batch_year }}</span></div>
+                    <div class="info-item"><label>CGPA</label><span>{{ student.cgpa|default:'—' }}</span></div>
+                    <div class="info-item"><label>Status</label><span>{{ student.get_status_display }}</span></div>
+                    {% if student.address %}<div class="info-item info-full"><label>Address</label><span>{{ student.address }}</span></div>{% endif %}
+                </div>
+            </div>
+
+            <!-- Enrolled Courses -->
+            <div class="info-card">
+                <h3>Enrolled Courses ({{ enrolled|length }})</h3>
+                {% if enrolled %}
+                <table class="data-table">
+                    <thead><tr><th>Code</th><th>Course</th><th>Department</th><th>Credits</th><th>Faculty</th><th>Action</th></tr></thead>
+                    <tbody>
+                        {% for c in enrolled %}
+                        <tr>
+                            <td class="mono">{{ c.code }}</td>
+                            <td><a href="{% url 'course_detail' c.pk %}">{{ c.name }}</a></td>
+                            <td>{{ c.department.code }}</td>
+                            <td>{{ c.credits }}</td>
+                            <td>{% if c.faculty %}{{ c.faculty.get_full_name }}{% else %}—{% endif %}</td>
+                            <td>
+                                <form method="post" action="{% url 'unenroll_course' student.pk c.pk %}" style="display:inline" onsubmit="return confirm('Unenroll from this course?')">
+                                    {% csrf_token %}
+                                    <button type="submit" class="action-link danger" title="Unenroll"><i class="fas fa-times"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="empty-inline">Not enrolled in any courses.</div>
+                {% endif %}
+            </div>
+
+            <!-- Enroll in New Course -->
+            {% if available_courses %}
+            <div class="info-card">
+                <h3>Enroll in a Course</h3>
+                <form method="post" action="{% url 'enroll_course' student.pk %}" class="inline-enroll-form">
+                    {% csrf_token %}
+                    <select name="course_id" required>
+                        <option value="">Select a course...</option>
+                        {% for c in available_courses %}
+                        <option value="{{ c.pk }}" {% if c.is_full %}disabled{% endif %}>
+                            {{ c.code }} — {{ c.name }} ({{ c.available_seats }} seats){% if c.is_full %} [FULL]{% endif %}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-primary btn-sm">Enroll</button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="detail-sidebar">
+            <div class="stats-card">
+                <h3>Academic Summary</h3>
+                <div class="stat-list">
+                    <div class="sl-row"><span>Total Courses</span><strong>{{ student.total_enrolled_courses }}</strong></div>
+                    <div class="sl-row"><span>Total Credits</span><strong>{{ student.total_credits }}</strong></div>
+                    <div class="sl-row"><span>Hours/Week</span><strong>{{ student.total_hours_per_week }}h</strong></div>
+                    <div class="sl-row"><span>CGPA</span><strong>{{ student.cgpa|default:'—' }}</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

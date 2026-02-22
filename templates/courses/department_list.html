@@ -1,0 +1,19 @@
+{% extends 'base/base.html' %}{% block title %}Departments{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Departments</h1></div>
+<a href="{% url 'department_create' %}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Department</a></div>
+<div class="resource-grid">
+{% for d in departments %}
+<div class="resource-card">
+<div class="rc-header rc-block-academic"><div class="rc-icon"><i class="fas fa-sitemap"></i></div><div class="rc-code">{{ d.code }}</div></div>
+<div class="rc-body"><h3 class="rc-name">{{ d.name }}</h3><div class="rc-stats">
+<div class="rc-stat"><span class="rcs-val">{{ d.total_courses }}</span><span class="rcs-label">Courses</span></div>
+<div class="rc-stat"><span class="rcs-val">{{ d.total_faculty }}</span><span class="rcs-label">Faculty</span></div>
+<div class="rc-stat"><span class="rcs-val">{{ d.total_students }}</span><span class="rcs-label">Students</span></div>
+</div></div>
+<div class="rc-actions">
+<a href="{% url 'department_edit' d.pk %}" class="btn btn-sm btn-secondary">Edit</a>
+<a href="{% url 'department_delete' d.pk %}" class="btn btn-sm btn-danger-ghost"><i class="fas fa-trash"></i></a>
+</div></div>
+{% empty %}<div class="empty-state"><i class="fas fa-sitemap"></i><h3>No departments</h3></div>
+{% endfor %}</div>{% endblock %}

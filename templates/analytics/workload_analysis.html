@@ -1,0 +1,38 @@
+{% extends 'base/base.html' %}{% block title %}Workload Analysis{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Faculty Workload Analysis</h1><p class="page-subtitle">Detailed distribution of teaching loads</p></div></div>
+<div class="filter-bar">
+<form method="get" class="filter-form">
+<select name="dept"><option value="">All Departments</option>{% for d in departments %}<option value="{{ d.code }}" {% if dept_filter == d.code %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select>
+<button type="submit" class="btn btn-secondary">Filter</button>
+<a href="{% url 'workload_analysis' %}" class="btn btn-ghost">Clear</a>
+</form></div>
+<div class="table-wrapper"><table class="data-table full-table">
+<thead><tr><th>Faculty</th><th>Employee ID</th><th>Department</th><th>Designation</th><th>Courses</th><th>Hours/Wk</th><th>Max Hours</th><th>Workload %</th><th>Status</th><th>Action</th></tr></thead>
+<tbody>
+{% for f in faculty %}
+<tr>
+<td><a href="{% url 'faculty_detail' f.pk %}">{{ f.get_full_name }}</a></td>
+<td class="mono">{{ f.employee_id }}</td>
+<td>{{ f.department.name|default:'—' }}</td>
+<td>{{ f.get_designation_display }}</td>
+<td>{{ f.total_courses }}</td>
+<td>{{ f.current_workload_hours }}h</td>
+<td>{{ f.max_workload_hours }}h</td>
+<td>
+<div class="util-bar-cell">
+<div class="ub-fill wl-fill-bar wl-{{ f.workload_status }}" style="width:{{ f.workload_percentage }}%"></div>
+<span>{{ f.workload_percentage }}%</span>
+</div>
+</td>
+<td><span class="wl-badge wl-{{ f.workload_status }}">
+{% if f.workload_status == 'optimal' %}✓ Optimal{% elif f.workload_status == 'overloaded' %}⚠ Overloaded{% elif f.workload_status == 'underloaded' %}↓ Under{% elif f.workload_status == 'unassigned' %}— None{% else %}→ Near Max{% endif %}
+</span></td>
+<td><a href="{% url 'faculty_detail' f.pk %}" class="action-link"><i class="fas fa-eye"></i></a></td>
+</tr>
+{% empty %}
+<tr><td colspan="10" class="empty-td">No faculty found.</td></tr>
+{% endfor %}
+</tbody>
+</table></div>
+{% endblock %}

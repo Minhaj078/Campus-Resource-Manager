@@ -1,0 +1,79 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ course.code }}{% endblock %}
+{% block breadcrumb %}<span class="bc-sep">/</span><a href="{% url 'course_list' %}">Courses</a><span class="bc-sep">/</span><span>{{ course.code }}</span>{% endblock %}
+{% block content %}
+<div class="detail-page">
+    <div class="detail-header">
+        <div class="detail-title-group">
+            <div class="detail-code mono">{{ course.code }}</div>
+            <h1>{{ course.name }}</h1>
+            <span class="detail-type-badge">{{ course.get_course_type_display }}</span>
+            <span class="detail-type-badge">{{ course.department.name }}</span>
+            <span class="detail-status {% if not course.is_full %}status-active{% else %}status-inactive{% endif %}">{% if course.is_full %}Full{% else %}{{ course.available_seats }} seats left{% endif %}</span>
+        </div>
+        <div class="detail-actions">
+            <a href="{% url 'course_edit' course.pk %}" class="btn btn-secondary"><i class="fas fa-pen"></i> Edit</a>
+            <a href="{% url 'course_delete' course.pk %}" class="btn btn-danger"><i class="fas fa-trash"></i></a>
+        </div>
+    </div>
+
+    <div class="detail-layout">
+        <div class="detail-main">
+            <div class="info-card">
+                <h3>Course Details</h3>
+                <div class="info-grid">
+                    <div class="info-item"><label>Department</label><span>{{ course.department.name }}</span></div>
+                    <div class="info-item"><label>Credits</label><span>{{ course.credits }}</span></div>
+                    <div class="info-item"><label>Hours/Week</label><span>{{ course.hours_per_week }}h</span></div>
+                    <div class="info-item"><label>Semester</label><span>Semester {{ course.semester }}</span></div>
+                    <div class="info-item"><label>Max Students</label><span>{{ course.max_students }}</span></div>
+                    <div class="info-item"><label>Faculty</label>
+                        <span>{% if course.faculty %}<a href="{% url 'faculty_detail' course.faculty.pk %}">{{ course.faculty.get_full_name }}</a>{% else %}Not assigned{% endif %}</span>
+                    </div>
+                    {% if course.description %}<div class="info-item info-full"><label>Description</label><span>{{ course.description }}</span></div>{% endif %}
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h3>Enrolled Students ({{ enrolled|length }})</h3>
+                {% if enrolled %}
+                <table class="data-table">
+                    <thead><tr><th>Student ID</th><th>Name</th><th>Department</th><th>Semester</th><th>CGPA</th></tr></thead>
+                    <tbody>
+                        {% for s in enrolled %}
+                        <tr>
+                            <td class="mono">{{ s.student_id }}</td>
+                            <td><a href="{% url 'student_detail' s.pk %}">{{ s.get_full_name }}</a></td>
+                            <td>{{ s.department.code|default:'—' }}</td>
+                            <td>{{ s.current_semester }}</td>
+                            <td>{{ s.cgpa|default:'—' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="empty-inline">No students enrolled yet.</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="detail-sidebar">
+            <div class="stats-card">
+                <h3>Enrollment Stats</h3>
+                <div class="big-stat">
+                    <div class="big-stat-val">{{ course.enrollment_percentage }}%</div>
+                    <div class="big-stat-label">Fill Rate</div>
+                    <div class="big-stat-bar">
+                        <div class="bsb-fill {% if course.enrollment_percentage >= 90 %}bsb-high{% elif course.enrollment_percentage >= 60 %}bsb-med{% else %}bsb-low{% endif %}" style="width:{{ course.enrollment_percentage }}%"></div>
+                    </div>
+                </div>
+                <div class="stat-list">
+                    <div class="sl-row"><span>Enrolled</span><strong>{{ course.enrolled_count }}</strong></div>
+                    <div class="sl-row"><span>Max Seats</span><strong>{{ course.max_students }}</strong></div>
+                    <div class="sl-row"><span>Available</span><strong>{{ course.available_seats }}</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

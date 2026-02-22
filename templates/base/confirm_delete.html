@@ -1,0 +1,25 @@
+{% extends 'base/base.html' %}
+{% block title %}Delete {{ type }}{% endblock %}
+{% block content %}
+<div class="confirm-delete-page">
+    <div class="confirm-card">
+        <div class="confirm-icon">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <h2>Delete {{ type }}</h2>
+        <p>Are you sure you want to delete <strong>{{ object }}</strong>?</p>
+        <p class="confirm-warning">This action <strong>cannot be undone</strong>. All related data will be permanently deleted.</p>
+        <div class="confirm-actions">
+            <a href="{% url cancel_url %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Cancel
+            </a>
+            <form method="post" style="display:inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> Yes, Delete
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

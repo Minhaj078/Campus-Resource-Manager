@@ -1,0 +1,6 @@
+{% extends 'base/base.html' %}{% block title %}{{ action }} Student{% endblock %}
+{% block content %}<div class="form-page"><div class="form-card">
+<div class="form-card-header"><h2>{{ action }} Student</h2><a href="{% url 'student_list' %}" class="btn btn-ghost">← Cancel</a></div>
+<form method="post" enctype="multipart/form-data" class="crm-form">{% csrf_token %}{% include 'base/form_fields.html' %}
+<div class="form-actions"><button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save</button></div></form>
+</div></div>{% endblock %}

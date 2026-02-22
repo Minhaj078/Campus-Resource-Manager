@@ -1,0 +1,42 @@
+{% extends 'base/base.html' %}
+{% block title %}Students{% endblock %}
+{% block breadcrumb %}<span class="bc-sep">/</span><span>Students</span>{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1 class="page-title">Students</h1><p class="page-subtitle">{{ students|length }} active student(s)</p></div>
+    <a href="{% url 'student_create' %}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Student</a>
+</div>
+<div class="filter-bar">
+    <form method="get" class="filter-form">
+        <div class="filter-search"><i class="fas fa-search"></i><input type="text" name="q" value="{{ query }}" placeholder="Search students..."></div>
+        <select name="dept"><option value="">All Departments</option>{% for d in departments %}<option value="{{ d.code }}" {% if dept == d.code %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select>
+        <select name="batch"><option value="">All Batches</option>{% for b in batches %}<option value="{{ b }}" {% if batch == b|stringformat:"s" %}selected{% endif %}>{{ b }}</option>{% endfor %}</select>
+        <select name="sem"><option value="">All Semesters</option>{% for i in "12345678" %}<option value="{{ i }}" {% if semester == i %}selected{% endif %}>Sem {{ i }}</option>{% endfor %}</select>
+        <button type="submit" class="btn btn-secondary">Filter</button>
+        <a href="{% url 'student_list' %}" class="btn btn-ghost">Clear</a>
+    </form>
+</div>
+<div class="people-grid">
+    {% for student in students %}
+    <a href="{% url 'student_detail' student.pk %}" class="people-card">
+        <div class="pc-avatar">{{ student.first_name|first }}{{ student.last_name|first }}</div>
+        <div class="pc-info">
+            <h3>{{ student.get_full_name }}</h3>
+            <p class="pc-sub mono">{{ student.student_id }}</p>
+            <p class="pc-dept">{{ student.department.name|default:'No Department' }}</p>
+            <div class="pc-stats">
+                <span><i class="fas fa-layer-group"></i> Sem {{ student.current_semester }}</span>
+                <span><i class="fas fa-calendar"></i> Batch {{ student.batch_year }}</span>
+                {% if student.cgpa %}<span><i class="fas fa-star"></i> CGPA {{ student.cgpa }}</span>{% endif %}
+            </div>
+            <div class="pc-stats">
+                <span><i class="fas fa-book-open"></i> {{ student.total_enrolled_courses }} courses</span>
+                <span><i class="fas fa-clock"></i> {{ student.total_hours_per_week }}h/wk</span>
+            </div>
+        </div>
+    </a>
+    {% empty %}
+    <div class="empty-state"><i class="fas fa-user-graduate"></i><h3>No students found</h3><a href="{% url 'student_create' %}" class="btn btn-primary">Add Student</a></div>
+    {% endfor %}
+</div>
+{% endblock %}

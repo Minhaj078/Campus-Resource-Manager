@@ -1,0 +1,374 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard — Campus Resource Manager{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-subtitle">Campus resource utilization & parameter overview</p>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'capacity_analysis' %}" class="btn btn-secondary"><i class="fas fa-chart-pie"></i> Capacity Report</a>
+        <a href="{% url 'workload_analysis' %}" class="btn btn-primary"><i class="fas fa-balance-scale"></i> Workload Report</a>
+    </div>
+</div>
+
+<!-- KPI Strip -->
+<div class="kpi-strip">
+    <a href="{% url 'block_list' %}" class="kpi-card kpi-blocks">
+        <div class="kpi-icon"><i class="fas fa-building"></i></div>
+        <div class="kpi-body">
+            <div class="kpi-value" data-target="{{ total_blocks }}">{{ total_blocks }}</div>
+            <div class="kpi-label">Campus Blocks</div>
+        </div>
+        <div class="kpi-arrow"><i class="fas fa-chevron-right"></i></div>
+    </a>
+    <a href="{% url 'classroom_list' %}" class="kpi-card kpi-rooms">
+        <div class="kpi-icon"><i class="fas fa-door-open"></i></div>
+        <div class="kpi-body">
+            <div class="kpi-value">{{ total_classrooms }}</div>
+            <div class="kpi-label">Classrooms · <span>Cap: {{ total_capacity }}</span></div>
+        </div>
+        <div class="kpi-arrow"><i class="fas fa-chevron-right"></i></div>
+    </a>
+    <a href="{% url 'course_list' %}" class="kpi-card kpi-courses">
+        <div class="kpi-icon"><i class="fas fa-book-open"></i></div>
+        <div class="kpi-body">
+            <div class="kpi-value">{{ total_courses }}</div>
+            <div class="kpi-label">Active Courses</div>
+        </div>
+        <div class="kpi-arrow"><i class="fas fa-chevron-right"></i></div>
+    </a>
+    <a href="{% url 'faculty_list' %}" class="kpi-card kpi-faculty">
+        <div class="kpi-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+        <div class="kpi-body">
+            <div class="kpi-value">{{ total_faculty }}</div>
+            <div class="kpi-label">Faculty Members</div>
+        </div>
+        <div class="kpi-arrow"><i class="fas fa-chevron-right"></i></div>
+    </a>
+    <a href="{% url 'student_list' %}" class="kpi-card kpi-students">
+        <div class="kpi-icon"><i class="fas fa-user-graduate"></i></div>
+        <div class="kpi-body">
+            <div class="kpi-value">{{ total_students }}</div>
+            <div class="kpi-label">Active Students</div>
+        </div>
+        <div class="kpi-arrow"><i class="fas fa-chevron-right"></i></div>
+    </a>
+</div>
+
+<!-- Insight Alert Banner -->
+<div class="insight-strip">
+    {% if overloaded_faculty > 0 %}
+    <div class="insight-pill insight-warn">
+        <i class="fas fa-exclamation-triangle"></i>
+        <strong>{{ overloaded_faculty }}</strong> faculty member(s) are overloaded
+    </div>
+    {% endif %}
+    {% if full_courses > 0 %}
+    <div class="insight-pill insight-info">
+        <i class="fas fa-users"></i>
+        <strong>{{ full_courses }}</strong> course(s) at full capacity
+    </div>
+    {% endif %}
+    <div class="insight-pill insight-ok">
+        <i class="fas fa-chart-bar"></i>
+        Avg enrollment: <strong>{{ avg_enrollment }}%</strong>
+    </div>
+    <div class="insight-pill insight-ok">
+        <i class="fas fa-door-open"></i>
+        Classroom utilization: <strong>{{ classroom_utilization }}%</strong>
+    </div>
+</div>
+
+<!-- Charts Row 1 -->
+<div class="charts-grid">
+    <!-- Block Utilization -->
+    <div class="chart-card chart-wide">
+        <div class="chart-header">
+            <div>
+                <h3 class="chart-title">Block Utilization</h3>
+                <p class="chart-subtitle">Classroom scheduling rate per campus block</p>
+            </div>
+            <a href="{% url 'capacity_analysis' %}" class="chart-link">View Details →</a>
+        </div>
+        <canvas id="blockChart" height="120"></canvas>
+    </div>
+
+    <!-- Workload Distribution -->
+    <div class="chart-card">
+        <div class="chart-header">
+            <div>
+                <h3 class="chart-title">Faculty Workload</h3>
+                <p class="chart-subtitle">Distribution by load status</p>
+            </div>
+        </div>
+        <canvas id="workloadDonut" height="180"></canvas>
+        <div class="donut-legend">
+            <div class="dl-item"><span class="dl-dot dl-unassigned"></span>Unassigned: {{ workload_data.unassigned }}</div>
+            <div class="dl-item"><span class="dl-dot dl-underloaded"></span>Underloaded: {{ workload_data.underloaded }}</div>
+            <div class="dl-item"><span class="dl-dot dl-optimal"></span>Optimal: {{ workload_data.optimal }}</div>
+            <div class="dl-item"><span class="dl-dot dl-near_max"></span>Near Max: {{ workload_data.near_max }}</div>
+            <div class="dl-item"><span class="dl-dot dl-overloaded"></span>Overloaded: {{ workload_data.overloaded }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row 2 -->
+<div class="charts-grid">
+    <!-- Department Distribution -->
+    <div class="chart-card">
+        <div class="chart-header">
+            <div>
+                <h3 class="chart-title">Department Overview</h3>
+                <p class="chart-subtitle">Students, faculty & courses per department</p>
+            </div>
+        </div>
+        <canvas id="deptChart" height="200"></canvas>
+    </div>
+
+    <!-- Course Enrollment -->
+    <div class="chart-card chart-wide">
+        <div class="chart-header">
+            <div>
+                <h3 class="chart-title">Course Enrollment Fill Rate</h3>
+                <p class="chart-subtitle">Top courses by enrollment percentage</p>
+            </div>
+            <a href="{% url 'course_list' %}" class="chart-link">All Courses →</a>
+        </div>
+        <div class="enrollment-bars">
+            {% for course in enrollment_overview|slice:":8" %}
+            <div class="eb-row">
+                <div class="eb-label" title="{{ course.name }}">
+                    <span class="eb-code">{{ course.code }}</span>
+                    <span class="eb-name">{{ course.name|truncatechars:30 }}</span>
+                </div>
+                <div class="eb-bar-wrap">
+                    <div class="eb-bar {% if course.percentage >= 90 %}eb-full{% elif course.percentage >= 60 %}eb-high{% else %}eb-normal{% endif %}"
+                         style="width: {{ course.percentage }}%"></div>
+                </div>
+                <div class="eb-stats">
+                    <span class="eb-count">{{ course.enrolled }}/{{ course.max }}</span>
+                    <span class="eb-pct {% if course.is_full %}pct-full{% endif %}">{{ course.percentage }}%</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Bottom Row: Tables -->
+<div class="tables-grid">
+    <!-- Top Classroom Utilization -->
+    <div class="table-card">
+        <div class="table-card-header">
+            <h3>Classroom Utilization</h3>
+            <a href="{% url 'classroom_list' %}" class="link-all">View All →</a>
+        </div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Room</th>
+                    <th>Block</th>
+                    <th>Capacity</th>
+                    <th>Enrolled</th>
+                    <th>Util %</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for room in top_classrooms %}
+                <tr>
+                    <td class="mono">{{ room.name|truncatechars:20 }}</td>
+                    <td>{{ room.block }}</td>
+                    <td>{{ room.capacity }}</td>
+                    <td>{{ room.enrolled }}</td>
+                    <td>
+                        <div class="util-bar-cell">
+                            <div class="ub-fill {% if room.utilization >= 90 %}ub-high{% elif room.utilization >= 60 %}ub-med{% else %}ub-low{% endif %}"
+                                 style="width: {{ room.utilization }}%"></div>
+                            <span>{{ room.utilization }}%</span>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Faculty Workload Table -->
+    <div class="table-card">
+        <div class="table-card-header">
+            <h3>Faculty Workload</h3>
+            <a href="{% url 'workload_analysis' %}" class="link-all">Full Report →</a>
+        </div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Dept</th>
+                    <th>Hours</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for f in faculty_workload_list|slice:":10" %}
+                <tr>
+                    <td><a href="{% url 'faculty_detail' f.id %}">{{ f.name }}</a></td>
+                    <td class="mono">{{ f.department|truncatechars:10 }}</td>
+                    <td>{{ f.hours }}/{{ f.max_hours }}h</td>
+                    <td>
+                        <span class="wl-badge wl-{{ f.status }}">
+                            {% if f.status == 'optimal' %}✓ Optimal
+                            {% elif f.status == 'overloaded' %}⚠ Overloaded
+                            {% elif f.status == 'underloaded' %}↓ Underloaded
+                            {% elif f.status == 'unassigned' %}— Unassigned
+                            {% else %}→ Near Max{% endif %}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="recent-grid">
+    <div class="recent-card">
+        <div class="recent-header">
+            <h3><i class="fas fa-user-graduate"></i> Recent Students</h3>
+            <a href="{% url 'student_create' %}" class="btn btn-sm btn-primary">+ Add</a>
+        </div>
+        {% for s in recent_students %}
+        <a href="{% url 'student_detail' s.pk %}" class="recent-row">
+            <div class="recent-avatar">{{ s.first_name|first }}{{ s.last_name|first }}</div>
+            <div class="recent-info">
+                <strong>{{ s.get_full_name }}</strong>
+                <span>{{ s.student_id }} · Sem {{ s.current_semester }}</span>
+            </div>
+            <div class="recent-dept">{{ s.department.code|default:'—' }}</div>
+        </a>
+        {% endfor %}
+    </div>
+
+    <div class="recent-card">
+        <div class="recent-header">
+            <h3><i class="fas fa-chalkboard-teacher"></i> Recent Faculty</h3>
+            <a href="{% url 'faculty_create' %}" class="btn btn-sm btn-primary">+ Add</a>
+        </div>
+        {% for f in recent_faculty %}
+        <a href="{% url 'faculty_detail' f.pk %}" class="recent-row">
+            <div class="recent-avatar fav">{{ f.first_name|first }}{{ f.last_name|first }}</div>
+            <div class="recent-info">
+                <strong>{{ f.get_full_name }}</strong>
+                <span>{{ f.get_designation_display }}</span>
+            </div>
+            <div class="recent-dept">{{ f.department.code|default:'—' }}</div>
+        </a>
+        {% endfor %}
+    </div>
+
+    <div class="recent-card">
+        <div class="recent-header">
+            <h3><i class="fas fa-book-open"></i> Recent Courses</h3>
+            <a href="{% url 'course_create' %}" class="btn btn-sm btn-primary">+ Add</a>
+        </div>
+        {% for c in recent_courses %}
+        <a href="{% url 'course_detail' c.pk %}" class="recent-row">
+            <div class="recent-avatar cav mono">{{ c.code|slice:":3" }}</div>
+            <div class="recent-info">
+                <strong>{{ c.name|truncatechars:35 }}</strong>
+                <span>{{ c.credits }} credits · Sem {{ c.semester }}</span>
+            </div>
+            <div class="recent-dept">{{ c.department.code }}</div>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Block Utilization Bar Chart
+fetch('/api/block-utilization/')
+    .then(r => r.json()).then(d => {
+        new Chart(document.getElementById('blockChart'), {
+            type: 'bar',
+            data: {
+                labels: d.labels,
+                datasets: [{
+                    label: 'Utilization %',
+                    data: d.utilization,
+                    backgroundColor: d.utilization.map(v =>
+                        v >= 80 ? '#ef4444' : v >= 50 ? '#f59e0b' : '#10b981'),
+                    borderRadius: 6,
+                    borderSkipped: false,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false },
+                    tooltip: { callbacks: { label: ctx => `Utilization: ${ctx.parsed.y}%` } }
+                },
+                scales: {
+                    y: { beginAtZero: true, max: 100,
+                        ticks: { callback: v => v + '%', color: '#94a3b8', font: { family: 'Sora' } },
+                        grid: { color: 'rgba(148,163,184,0.1)' }
+                    },
+                    x: { ticks: { color: '#94a3b8', font: { family: 'Sora', size: 11 } }, grid: { display: false } }
+                }
+            }
+        });
+    });
+
+// Workload Donut Chart
+const wlData = {{ workload_data|safe }};
+new Chart(document.getElementById('workloadDonut'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Unassigned', 'Underloaded', 'Optimal', 'Near Max', 'Overloaded'],
+        datasets: [{
+            data: [wlData.unassigned || 0, wlData.underloaded || 0, wlData.optimal || 0, wlData.near_max || 0, wlData.overloaded || 0],
+            backgroundColor: ['#6b7280', '#3b82f6', '#10b981', '#f59e0b', '#ef4444'],
+            borderWidth: 0,
+            hoverOffset: 8,
+        }]
+    },
+    options: {
+        responsive: true,
+        cutout: '65%',
+        plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.parsed}` } }
+        }
+    }
+});
+
+// Department Chart
+fetch('/api/department-stats/')
+    .then(r => r.json()).then(d => {
+        new Chart(document.getElementById('deptChart'), {
+            type: 'bar',
+            data: {
+                labels: d.labels,
+                datasets: [
+                    { label: 'Students', data: d.students, backgroundColor: '#6366f1', borderRadius: 4 },
+                    { label: 'Faculty', data: d.faculty, backgroundColor: '#10b981', borderRadius: 4 },
+                    { label: 'Courses', data: d.courses, backgroundColor: '#f59e0b', borderRadius: 4 },
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { labels: { color: '#94a3b8', font: { family: 'Sora', size: 11 } } } },
+                scales: {
+                    y: { beginAtZero: true, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } },
+                    x: { ticks: { color: '#94a3b8' }, grid: { display: false } }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

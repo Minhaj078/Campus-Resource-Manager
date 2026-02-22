@@ -1,0 +1,49 @@
+{% extends 'base/base.html' %}
+{% block title %}Faculty{% endblock %}
+{% block breadcrumb %}<span class="bc-sep">/</span><span>Faculty</span>{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1 class="page-title">Faculty Members</h1><p class="page-subtitle">{{ faculty|length }} member(s)</p></div>
+    <a href="{% url 'faculty_create' %}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Faculty</a>
+</div>
+<div class="filter-bar">
+    <form method="get" class="filter-form">
+        <div class="filter-search"><i class="fas fa-search"></i><input type="text" name="q" value="{{ query }}" placeholder="Search faculty..."></div>
+        <select name="dept"><option value="">All Departments</option>{% for d in departments %}<option value="{{ d.code }}" {% if dept == d.code %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select>
+        <select name="desig"><option value="">All Designations</option>{% for val,label in designation_choices %}<option value="{{ val }}" {% if designation == val %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <button type="submit" class="btn btn-secondary">Filter</button>
+        <a href="{% url 'faculty_list' %}" class="btn btn-ghost">Clear</a>
+    </form>
+</div>
+
+<div class="people-grid">
+    {% for member in faculty %}
+    <a href="{% url 'faculty_detail' member.pk %}" class="people-card">
+        <div class="pc-avatar fav">{{ member.first_name|first }}{{ member.last_name|first }}</div>
+        <div class="pc-info">
+            <h3>{{ member.get_full_name }}</h3>
+            <p class="pc-sub">{{ member.get_designation_display }}</p>
+            <p class="pc-dept">{{ member.department.name|default:'No Department' }}</p>
+            <div class="pc-stats">
+                <span><i class="fas fa-book-open"></i> {{ member.total_courses }} courses</span>
+                <span><i class="fas fa-clock"></i> {{ member.current_workload_hours }}h/wk</span>
+            </div>
+            <div class="pc-workload">
+                <div class="wl-bar">
+                    <div class="wl-fill wl-{{ member.workload_status }}" style="width:{{ member.workload_percentage }}%"></div>
+                </div>
+                <span class="wl-badge wl-{{ member.workload_status }}">
+                    {% if member.workload_status == 'optimal' %}✓ Optimal
+                    {% elif member.workload_status == 'overloaded' %}⚠ Overloaded
+                    {% elif member.workload_status == 'underloaded' %}↓ Underloaded
+                    {% elif member.workload_status == 'unassigned' %}— Unassigned
+                    {% else %}→ Near Max{% endif %}
+                </span>
+            </div>
+        </div>
+    </a>
+    {% empty %}
+    <div class="empty-state"><i class="fas fa-chalkboard-teacher"></i><h3>No faculty found</h3></div>
+    {% endfor %}
+</div>
+{% endblock %}
