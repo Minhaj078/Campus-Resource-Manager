@@ -108,3 +108,28 @@ CampusRM/
 - **Fully responsive** — works on mobile/tablet/desktop
 - **Chart.js** for interactive data visualization
 - **Animated KPIs and progress bars**
+
+## 📸 Application Snapshots
+
+### 🏠 Dashboard
+![Dashboard](SnapShots/Dashboard.png)
+
+---
+
+### 📊 Faculty
+![AI Analytics](SnapShots/Faculty.png)
+
+---
+
+### 📚 Students
+![Courses Section](SnapShots/Students.png)
+
+---
+
+### 📝Courses
+![MakeUp Classes](SnapShots/Courses.png)
+
+---
+
+### 🔐 Capacity Analysis
+![Remedial Section](SnapShots/Capacity_Analysis.png)
